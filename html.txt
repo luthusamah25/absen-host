@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Siswa</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; padding:20px; }
+    .card { background:#fff; padding:15px; border-radius:8px; margin-bottom:20px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:center; }
+    th { background:#007bff; color:white; }
+    input, button { padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ccc; }
+    button { cursor:pointer; background:#007bff; color:white; border:none; }
+    button:hover { background:#0056b3; }
+    .export-btn { background:#28a745; }
+    .export-btn:hover { background:#1e7e34; }
+    .reset-btn { background:#dc3545; }
+    .reset-btn:hover { background:#a71d2a; }
+  </style>
+  <!-- SheetJS untuk export Excel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <h1>📌 Absensi Siswa</h1>
+
+  <div class="card">
+    <h2>Form Absensi</h2>
+    <label>Nama:</label><br>
+    <input type="text" id="nama" placeholder="Masukkan nama"><br>
+    <label>Kelas:</label><br>
+    <input type="text" id="kelas" placeholder="Masukkan kelas"><br>
+    <button onclick="absen()">Absen Hadir</button>
+  </div>
+
+  <div class="card">
+    <h2>Daftar Absensi</h2>
+    <button class="export-btn" onclick="exportAbsensi()">⬇ Export ke Excel</button>
+    <button class="reset-btn" onclick="resetAbsensi()">🗑 Reset Data</button>
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>Kelas</th>
+          <th>Waktu</th>
+        </tr>
+      </thead>
+      <tbody id="absensiList"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let absensi = [];
+
+    function absen(){
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value.trim();
+
+      if(!nama || !kelas){
+        alert("Nama dan kelas wajib diisi!");
+        return;
+      }
+
+      const waktu = new Date().toLocaleString("id-ID");
+
+      // masukkan data baru
+      absensi.push({nama, kelas, waktu});
+
+      // tampilkan langsung
+      renderAbsensi();
+
+      // kosongkan input
+      document.getElementById("nama").value = "";
+      document.getElementById("kelas").value = "";
+    }
+
+    function renderAbsensi(){
+      const tbody = document.getElementById("absensiList");
+      tbody.innerHTML = "";
+      absensi.forEach((siswa, i) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${i+1}</td>
+            <td>${siswa.nama}</td>
+            <td>${siswa.kelas}</td>
+            <td>${siswa.waktu}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function exportAbsensi(){
+      if(absensi.length === 0){ alert("Belum ada data!"); return; }
+      const data = [["No","Nama","Kelas","Waktu"]];
+      absensi.forEach((s, i) => data.push([i+1, s.nama, s.kelas, s.waktu]));
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Absensi");
+      XLSX.writeFile(wb, "absensi.xlsx");
+    }
+
+    function resetAbsensi(){
+      if(confirm("Yakin reset semua data?")){
+        absensi = [];
+        renderAbsensi();
+      }
+    }
+  </script>
+
+</body>
+</html>
